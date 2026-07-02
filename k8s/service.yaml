@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: <APP_NAME>
-  namespace: <NAMESPACE>
+  name: git-k8s-deploy
+  namespace: production
   labels:
-    app: <APP_NAME>
+    app: git-k8s-deploy
 spec:
   type: ClusterIP
   selector:
-    app: <APP_NAME>
+    app: git-k8s-deploy
   ports:
     - name: http
       port: 80

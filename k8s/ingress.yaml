@@ -2,27 +2,20 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: <APP_NAME>
-  namespace: <NAMESPACE>
+  name: git-k8s-deploy
+  namespace: production
   annotations:
-    # nginx-ingress 示例：
-    # nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    # cert-manager 自动签发证书：
-    # cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
 spec:
   ingressClassName: nginx
   rules:
-    - host: app.example.com
+    - host: git-k8s-deploy.local
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: <APP_NAME>
+                name: git-k8s-deploy
                 port:
                   number: 80
-  # tls:
-  #   - hosts:
-  #       - app.example.com
-  #     secretName: app-tls

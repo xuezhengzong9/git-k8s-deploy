@@ -1,48 +1,53 @@
-# Git + Kubernetes 部署指南
+# git-k8s-deploy
 
-基于 **GitHub Actions** 的 Git 推送 → 构建镜像 → 部署到 Kubernetes 完整流程。
+Git 推送 → GitHub Actions 构建 → **ghcr.io** 推镜像 → **自建 K8s** 部署。
 
-## 文档目录
+| 配置项 | 值 |
+|--------|-----|
+| GitHub | [xuezhengzong9/git-k8s-deploy](https://github.com/xuezhengzong9/git-k8s-deploy) |
+| 镜像 | `ghcr.io/xuezhengzong9/git-k8s-deploy` |
+| 命名空间 | `production` |
+| 应用 | `git-k8s-deploy:8080` |
+
+## 文档
 
 | 文件 | 说明 |
 |------|------|
-| [docs/01-你需要提供什么.md](docs/01-你需要提供什么.md) | **先看这个**：部署前需要准备的信息和凭证 |
-| [docs/02-整体流程.md](docs/02-整体流程.md) | 架构与 CI/CD 流程说明 |
-| [docs/03-首次部署步骤.md](docs/03-首次部署步骤.md) | 从零到上线的操作清单 |
-| [docs/04-镜像仓库选型.md](docs/04-镜像仓库选型.md) | ghcr / Docker Hub / 阿里云 ACR / Harbor 对比 |
-| [k8s/](k8s/) | Kubernetes 示例清单 |
-| [.github/workflows/deploy.yml](.github/workflows/deploy.yml) | GitHub Actions 流水线示例 |
+| [docs/01-你需要提供什么.md](docs/01-你需要提供什么.md) | 还需你填的 Secret 和 PAT |
+| [docs/02-整体流程.md](docs/02-整体流程.md) | CI/CD 架构 |
+| [docs/03-首次部署步骤.md](docs/03-首次部署步骤.md) | 上线步骤 |
+| [docs/04-镜像仓库选型.md](docs/04-镜像仓库选型.md) | 已选 ghcr.io |
+| [docs/05-自建集群说明.md](docs/05-自建集群说明.md) | **自建集群必读** |
 
 ## 快速开始
 
-```bash
-# 1. 克隆本仓库（或 fork 后 clone 你的副本）
-git clone https://github.com/<你的用户名>/git-k8s-deploy.git
+```powershell
+# 1. 克隆
+git clone https://github.com/xuezhengzong9/git-k8s-deploy.git
 cd git-k8s-deploy
 
-# 2. 按 docs/01-你需要提供什么.md 准备凭证，写入 GitHub Secrets
+# 2. GitHub Secret：KUBE_CONFIG（kubeconfig 全文）
 
-# 3. 修改 k8s/ 和 .github/workflows/deploy.yml 中的占位符
-#    - <REGISTRY>  镜像仓库地址
-#    - <NAMESPACE> K8s 命名空间
-#    - <APP_NAME>  应用名称
+# 3. 集群内创建 ghcr 拉取凭证
+kubectl create namespace production
+kubectl create secret docker-registry regcred \
+  --docker-server=ghcr.io \
+  --docker-username=xuezhengzong9 \
+  --docker-password=<PAT含read:packages> \
+  -n production
 
-# 4. push 到 main 分支触发部署
-git add .
-git commit -m "init: git k8s deploy setup"
-git push -u origin main
+# 4. push main 触发部署
+git push origin main
 ```
 
-## 你需要提供什么（摘要）
+## 目录结构
 
-详见 [docs/01-你需要提供什么.md](docs/01-你需要提供什么.md)。
-
-| 类别 | 必填项 |
-|------|--------|
-| GitHub | 账号、仓库、Personal Access Token（或 `gh auth login`） |
-| 镜像仓库 | 地址 + 推送凭证（四选一，见文档） |
-| Kubernetes | `kubeconfig` 或 ServiceAccount Token |
-| 应用 | 镜像名、命名空间、端口、环境变量/ConfigMap |
+```
+.github/workflows/deploy.yml   # CI：build → ghcr → kubectl apply
+k8s/                           # Deployment / Service / Ingress
+docs/                          # 部署文档
+Dockerfile                     # 示例 nginx 应用（含 /health /ready）
+```
 
 ## 许可证
 
