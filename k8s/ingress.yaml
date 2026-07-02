@@ -1,0 +1,28 @@
+# 按需启用：对外暴露 HTTP/HTTPS
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: <APP_NAME>
+  namespace: <NAMESPACE>
+  annotations:
+    # nginx-ingress 示例：
+    # nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # cert-manager 自动签发证书：
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: app.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: <APP_NAME>
+                port:
+                  number: 80
+  # tls:
+  #   - hosts:
+  #       - app.example.com
+  #     secretName: app-tls
